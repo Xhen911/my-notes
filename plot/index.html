@@ -2,11 +2,12 @@
 <html lang="zh-Hans-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>光能 - 量级 - 互动 - 晶体</title>
-  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>光的量级标尺：波数 · 频率 · 波长 · 能量</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
-    body { font-family: STKaiti; text-align: center; margin: 0 auto; max-width: 900px; }
-    #plot { width: 100%; height: 80vh; }
+    body { font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif; text-align: center; margin: 0 auto; max-width: 900px; padding: 0 1rem; }
+    #plot { width: 100%; height: 78vh; min-height: 430px; }
     .info {
       background: #f8f8f8;
       border-radius: 10px;
@@ -15,108 +16,178 @@
       text-align: left;
       font-size: 0.95rem;
     }
-    .info code { background: #eee; padding: 0.2em; border-radius: 4px; }
+    .info code { background: #eee; padding: 0.2em 0.35em; border-radius: 4px; }
+    .info table { border-collapse: collapse; margin: 0.5rem 0; }
+    .info th, .info td { border: 1px solid #ccc; padding: 0.25em 0.6em; font-size: 0.9rem; }
+    .crumbs { text-align: left; font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <h2>尺度 - 空间 - 时间</h2>
+  <p class="crumbs"><a href="../">← 返回笔记索引</a> · 物理应用见<a href="../26-11-08-plasmon.html">等离激元笔记</a></p>
 
-  <div class="info">
-    <p><strong>单位关系说明：</strong></p>
-    <ul>
-      <li>speed of bare light -- 频率与波数：<code>ν = c × k</code>，其中 <code>c ≈ 3 × 10¹⁰ cm/s</code></li>
-      <li>light energy quanta -- 能量与频率：<code>E = h × ν</code>，用 eV 表示时为 <code>E(eV) = hν / e</code></li>
-      <li>wave reciprocity -- 波长与波数：<code>λ = 1 / k</code>，单位：cm</li>
-    </ul>
-  </div>
-  
+  <h2>光的量级标尺：一条光线，四把尺</h2>
+  <p>真空光线 <code>ν = c·k̃</code>。文献里 <strong>cm⁻¹ 既标能量（E = hc·k̃）也标动量（q 的倒数长度）</strong>，读图先对表。</p>
+
   <div id="plot"></div>
 
+  <div class="info">
+    <p><strong>换算速查</strong>（对应文献图轴口径）：</p>
+    <ul>
+      <li>能量 ⇄ 波数：<code>E[meV] ≈ 1.240 × k̃[cm⁻¹]</code>，即 <code>1 cm⁻¹ = 0.12398 meV</code>；反读 <code>1 meV ≈ 8.066 cm⁻¹</code></li>
+      <li>能量 ⇄ 频率：<code>1 THz = 4.1357 meV</code>（THz 指普通频率 f，ω = 2πf）</li>
+      <li>能量 ⇄ 波长：<code>E[meV] ≈ 1240 / λ[µm]</code></li>
+      <li>波长口径：<code>λ = 1/k̃</code>（光谱波数）；物理动量多一个 2π：<code>k = 2π·k̃</code>，实空间周期 λ 对应 <code>q = 2π/λ</code></li>
+      <li>面内动量：<code>1 µm⁻¹ = 10⁴ cm⁻¹ = 10⁻³ nm⁻¹</code>；莫尔尺度 <code>k_θ ≈ 312 µm⁻¹</code>、<code>E_θ = (ħv_F)k_θ ≈ 164 meV</code>（θ = 1.05°，a = 2.46 Å，ħv_F ≈ 5.25 eV·Å）</li>
+    </ul>
+  </div>
+
+  <div class="info">
+    <p><strong>波段对照</strong>（竖带按波长分界，横带按频率分界，重叠处即"远红外 ∩ 太赫兹"）：</p>
+    <table>
+      <tr><th>波段</th><th>波长 / 频率范围</th><th>对应能量</th></tr>
+      <tr><td>可见光</td><td>0.38–0.78 µm</td><td>1.59–3.26 eV</td></tr>
+      <tr><td>近红外</td><td>0.78–2.5 µm</td><td>496–1590 meV</td></tr>
+      <tr><td>中红外</td><td>2.5–25 µm</td><td>49.6–496 meV</td></tr>
+      <tr><td>远红外</td><td>25–1000 µm</td><td>1.24–49.6 meV</td></tr>
+      <tr><td>太赫兹</td><td>0.1–10 THz</td><td>0.414–41.4 meV</td></tr>
+      <tr><td>紫外–极紫外</td><td>10–380 nm</td><td>3.26–124 eV</td></tr>
+    </table>
+    <p>速记：70–90 meV 属<strong>中红外</strong>（约 17–22 THz、14–18 µm）；1 cm⁻¹ 也可当动量读：<code>3.3×10⁵ cm⁻¹ = 33 µm⁻¹</code>。</p>
+  </div>
+
   <script>
-    const c = 2.99792458e10; // speed of light in cm/s
-    const h = 6.62607015e-34; // Planck constant (J·s)
-    const eV = 1.602176634e-19; // 1 eV in J
+    const c = 2.99792458e10;      // 真空光速，cm/s
+    const h = 6.62607015e-34;     // Planck 常量，J·s
+    const eV = 1.602176634e-19;   // 1 eV，J
+    const K2THz = c / 1e12;                       // k̃[cm⁻¹] → f[THz] = 0.02998·k̃
+    const K2meV = 1e3 * h * c / eV;               // k̃[cm⁻¹] → E[meV] = 0.12398·k̃
 
-    // Define wave number in cm⁻¹
-    const waveNumbers = Array.from({length: 100}, (_, i) => 10 ** (1 + i * 0.05)); // 10¹ to 10⁵ cm⁻¹
+    // 波数轴范围 10⁰–10⁶ cm⁻¹（0.124 meV – 124 eV：远红外到极紫外）
+    const K0 = 1, K1 = 1e6;
+    const ks = Array.from({length: 121}, (_, i) =>
+      10 ** (Math.log10(K0) + i * (Math.log10(K1 / K0) / 120)));
 
-    // Frequency in Hz: ν = c·k
-    const frequencies = waveNumbers.map(k => c * k);
-
-    // Energy in eV: E = hν / e
-    const energies = frequencies.map(f => h * f / eV);
-
-    // Wavelength in cm: λ = 1/k
-    const wavelengths = waveNumbers.map(k => 1 / k);
-
-    const trace = {
-      x: waveNumbers,
-      y: frequencies,
-      type: 'scatter',
-      mode: 'lines+markers',
-      name: 'ω = c·k',
-      marker: { size: 6 },
+    // 真空光线
+    const light = {
+      x: ks,
+      y: ks.map(k => K2THz * k),
+      type: 'scatter', mode: 'lines',
+      name: '真空光线 ν = c·k̃',
+      line: { color: '#333', width: 2 },
+      customdata: ks.map(k => [1e4 / k, K2meV * k, K2meV * k / 1e3, k / 1e4]),
       hovertemplate:
-        '波数: %{x:.2e} cm⁻¹<br>' +
-        '频率: %{y:.2e} Hz<br>' +
-        '波长: %{customdata[0]:.2e} cm<br>' +
-        '能量: %{customdata[1]:.2e} eV',
-      customdata: wavelengths.map((λ, i) => [λ, energies[i]])
+        '波数 k̃ = %{x:.3g} cm⁻¹（%{customdata[3]:.3g} µm⁻¹）<br>' +
+        '频率 f = %{y:.3g} THz<br>' +
+        '波长 λ = %{customdata[0]:.3g} µm<br>' +
+        '能量 E = %{customdata[1]:.3g} meV（%{customdata[2]:.3g} eV）<extra></extra>'
+    };
+
+    // 竖带：按波长定界的波段（k̃[cm⁻¹] = 10⁴ / λ[µm]）
+    const bands = [
+      { n: '紫外–极紫外', lo: 0.01, hi: 0.38, color: 'rgba(190,170,230,0.25)' },
+      { n: '可见光',      lo: 0.38, hi: 0.78, color: 'rgba(255,235,140,0.55)' },
+      { n: '近红外',      lo: 0.78, hi: 2.5,  color: 'rgba(255,210,150,0.45)' },
+      { n: '中红外',      lo: 2.5,  hi: 25,   color: 'rgba(255,190,140,0.45)' },
+      { n: '远红外',      lo: 25,   hi: 1000, color: 'rgba(255,170,130,0.45)' }
+    ];
+    const bandShapes = bands.map(b => ({
+      type: 'rect', xref: 'x', yref: 'paper',
+      x0: 1e4 / b.hi, x1: 1e4 / b.lo, y0: 0, y1: 1,
+      fillcolor: b.color, line: { width: 0 }, layer: 'below'
+    }));
+    const bandLabels = bands.map(b => ({
+      xref: 'x', x: Math.sqrt((1e4 / b.hi) * (1e4 / b.lo)),
+      yref: 'paper', y: 0.06, yanchor: 'bottom',
+      text: b.n, showarrow: false, textangle: -90,
+      font: { size: 12, color: '#7a5c3d' }
+    }));
+
+    // 横带：太赫兹频段（0.1–10 THz）
+    const thzBand = {
+      type: 'rect', xref: 'paper', yref: 'y',
+      x0: 0, x1: 1, y0: 0.1, y1: 10,
+      fillcolor: 'rgba(90,140,220,0.12)',
+      line: { color: 'rgba(90,140,220,0.55)', width: 1, dash: 'dot' },
+      layer: 'below'
+    };
+    const thzLabel = {
+      xref: 'paper', x: 0.98, xanchor: 'right',
+      yref: 'y', y: 2.2,
+      text: '太赫兹 0.1–10 THz（0.41–41 meV）', showarrow: false,
+      font: { size: 12, color: '#3a5a8c' }
+    };
+
+    // 物理地标（标在光线上；能量由 meV 定，波数 = E/K2meV）
+    const marks = [
+      { n: '光学声子 ~1000 cm⁻¹（124 meV，中红外）', E: 124,  pos: 'top left' },
+      { n: 'TBG 臂A E_θ ≈ 164 meV（θ = 1.05°）',     E: 164,  pos: 'bottom right' },
+      { n: 'Si 带隙 1.1 eV',                          E: 1100, pos: 'top left' },
+      { n: 'Al ωₚ ≈ 15 eV：可穿透金属的频率底线',     E: 15000, pos: 'middle left' }
+    ];
+    const landmarks = {
+      x: marks.map(m => m.E / K2meV),
+      y: marks.map(m => K2THz * m.E / K2meV),
+      type: 'scatter', mode: 'markers+text',
+      name: '物理地标',
+      marker: { size: 10, color: '#c0392b' },
+      text: marks.map(m => m.n), textposition: marks.map(m => m.pos),
+      textfont: { size: 11, color: '#8a2a1e' },
+      customdata: marks.map(m => [m.E / K2meV / 1e4, 1e4 * K2meV / m.E, K2THz * m.E / K2meV]),
+      hovertemplate:
+        '%{text}<br>' +
+        '波数 k̃ = %{x:.4g} cm⁻¹（%{customdata[0]:.3g} µm⁻¹）<br>' +
+        '波长 λ = %{customdata[1]:.3g} µm<br>' +
+        '频率 f = %{customdata[2]:.4g} THz<extra></extra>'
     };
 
     const layout = {
+      font: { family: '"STKaiti", "KaiTi", "Noto Serif SC", serif', size: 13 },
+      margin: { l: 60, r: 90, t: 100, b: 50 },
+      hovermode: 'closest',
+      showlegend: true,
+      legend: { orientation: 'h', y: 1.12, x: 0.5, xanchor: 'center' },
       xaxis: {
-        type: 'log',
-        title: 'Wavenumber (cm⁻¹)',
-        domain: [0.1, 0.9],
-        showspikes: true,
-        spikemode: 'across',
-        spikedash: 'dot',
-        spikecolor: 'gray',
-        spikethickness: 1
-        // anchor: 'y'
+        type: 'log', range: [K0, K1],
+        title: '光谱波数 k̃（cm⁻¹）—— 横轴动量口径见速查：1 µm⁻¹ = 10⁴ cm⁻¹',
+        showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
+      },
+      xaxis2: {  // 顶部叠加：波长（与主轴倒数对齐，反向）
+        type: 'log', range: [1e4, 1e-2], overlaying: 'x', side: 'top',
+        title: '波长 λ（µm）',
+        tickvals: [1000, 100, 10, 1, 0.1, 0.01],
+        ticktext: ['1 mm', '100 µm', '10 µm', '1 µm', '100 nm', '10 nm'],
+        showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
       },
       yaxis: {
-        type: 'log',
-        title: 'Frequency (Hz)',
-        domain: [0.1, 0.9],
-        showspikes: true,
-        spikemode: 'across',
-        spikedash: 'dot',
-        spikecolor: 'gray',
-        spikethickness: 1
-        // anchor: 'x'
+        type: 'log', range: [0.03, 3e4],
+        title: '频率 f（THz）',
+        tickvals: [0.1, 1, 10, 100, 1e3, 1e4],
+        ticktext: ['0.1', '1', '10', '10²', '10³', '10⁴'],
+        showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
       },
-      xaxis2: {
-        type: 'log',
-        overlaying: 'x',
-        side: 'top',
-        title: 'Wavelength (cm)',
-        tickvals: [1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1e0, 1e1],
-        ticktext: ['10⁻⁵', '10⁻⁴', '10⁻³', '10⁻²', '10⁻¹', '1', '10']
+      yaxis2: {  // 右侧叠加：能量（与频率轴同一光线上换算，方向一致）
+        type: 'log', range: [K2meV, 3e4 * 4.13567], overlaying: 'y', side: 'right',
+        title: '能量 E（meV / eV）',
+        tickvals: [0.1, 1, 10, 100, 1e3, 1e4, 1e5],
+        ticktext: ['0.1 meV', '1 meV', '10 meV', '0.1 eV', '1 eV', '10 eV', '100 eV']
       },
-      yaxis2: {
-        type: 'log',
-        overlaying: 'y',
-        side: 'right',
-        title: 'Energy (eV)',
-        tickvals: [1e-3, 1e-2, 1e-1, 1, 10, 100],
-        ticktext: ['10⁻³', '10⁻²', '10⁻¹', '1', '10', '100']
-      },
-      margin: { t: 90 },
-      hovermode: 'closest'
+      shapes: [...bandShapes, thzBand],
+      annotations: [...bandLabels, thzLabel]
     };
 
-    Plotly.newPlot('plot', [trace], layout);
+    Plotly.newPlot('plot', [light, landmarks], layout, { responsive: true });
   </script>
-  
+
   <div class="info">
+    <p><strong>地标解释：</strong></p>
     <ul>
-      <li>可见光 -- 半导体带隙</li>
-      <li>光学声子 -- 红外、拉曼</li>
-      <li>等离子体频率 -- 可穿透金属的频率底线</li>
+      <li><strong>Al ωₚ ≈ 15 eV</strong> —— 体等离激元能量；ωₚ 是光可穿透金属的频率底线（EELS 谱峰，见<a href="../26-11-08-plasmon.html">等离激元笔记 §1</a>）</li>
+      <li><strong>光学声子 ~1000 cm⁻¹</strong> —— 红外、拉曼活性的典型位置；极性介质的 Reststrahlen 带落在中红外</li>
+      <li><strong>Si 带隙 1.1 eV</strong> —— 半导体带隙的量级参照（可见–近红外）</li>
+      <li><strong>TBG E_θ ≈ 164 meV</strong> —— 转角石墨烯的模型能标（k_θ ≈ 312 µm⁻¹）；文献热点 70–90 meV 同落中红外</li>
     </ul>
   </div>
-  
+
+  <p class="crumbs"><a href="../">← 返回笔记索引</a></p>
 </body>
 </html>
