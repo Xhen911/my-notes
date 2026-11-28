@@ -1,18 +1,19 @@
 ---
 title: 方程的起源（Equation Origin）：线性响应、Green 函数与谱表示
-description: 25-10-17 equation-origin 笔记的完整版（含插图，线上考据核实）
+description: 线性响应、Green 函数与谱表示的自洽讲义（含插图，考据已核实）
 date: 2026-11-08           # 可省；写了方便以后按日期排序
+order: 1                   # 学习笔记阅读线 ① 数学骨架
 ---
 
 # 方程的起源（Equation Origin）
 
-> **定位**：这是 [25-10-17-equation-origin](25-10-17-equation-origin.md) 的完整版——补齐其 "to be completed"（结构因子一节）、回答 `Program-Response-Learn` 笔记遗留的问题（"Lehmann 表示如何对应单粒子激发？"）、并展开 "Fermi surface 退化" 一句带过的伏笔。线上考据（Kubo 1957、Lehmann 1954、van Hove 1954、Sokhotski–Plemelj、Monkhorst–Pack、展宽方案）已逐条核实，引用见文末。本文是方法论母题，应用实例见 [26-11-08-plasmon-v02](26-11-08-plasmon-v02.md)。
+> **定位**：本文由 [2025-10-17 的随手草稿](archive/25-10-17-equation-origin.md) 扩写而成——补齐其 "to be completed"（结构因子一节）、回答响应理论学习中遗留的问题（"Lehmann 表示如何对应单粒子激发？"）、并展开 "Fermi surface 退化" 一句带过的伏笔。线上考据（Kubo 1957、Lehmann 1954、van Hove 1954、Sokhotski–Plemelj、Monkhorst–Pack、展宽方案）已逐条核实，引用见文末。本文是全部笔记的**方法论母题**：计算方法论见 [图案途径](26-11-08-chisel-cast.md)，物理应用见 [等离激元](26-11-08-plasmon.md)。
 
 ---
 
 ## 0. 一句话与全景
 
-**线性响应的积分公式，不过是量子运动方程的 Green 函数解；Green 函数的极点，就是体系的元激发。**（`Program-Response-Learn` 2026-07-20 的原文结论——本文把这句话展开成可查证的链条。）
+**线性响应的积分公式，不过是量子运动方程的 Green 函数解；Green 函数的极点，就是体系的元激发。**（2026-07-20 响应理论学习日志的原文结论——本文把这句话展开成可查证的链条。）
 
 三个母题贯穿全文：
 
@@ -32,7 +33,7 @@ $G$ 就是**冲激响应**（Heaviside 的电路语言）：把任意源分解�
 
 ![Green 函数：点源、冲激响应与叠加](plot/equation-origin/fig-green-function.png)
 
-**两个母例子**（原始笔记的出发点）：
+**两个母例子**（草稿的出发点）：
 
 | 方程 | 算符 | Green 函数 | 物理内容 |
 |---|---|---|---|
@@ -46,7 +47,7 @@ $G$ 就是**冲激响应**（Heaviside 的电路语言）：把任意源分解�
 
 ## 2. 谱实现：$\delta$ 函数与 $1/(x-\xi+i\eta)$
 
-原始笔记的"spectral realization for $\delta(x-\xi)$ is $1/(x-\xi+i\eta)$"需要收敛因子 $\eta\to0^+$ 才严格。**Sokhotski–Plemelj 定理**：
+草稿里"spectral realization for $\delta(x-\xi)$ is $1/(x-\xi+i\eta)$"需要收敛因子 $\eta\to0^+$ 才严格。**Sokhotski–Plemelj 定理**：
 
 $$\lim_{\eta\to0^+}\frac{1}{x-\xi+i\eta}=\mathcal{P}\frac{1}{x-\xi}\;-\;i\pi\delta(x-\xi)$$
 
@@ -70,7 +71,7 @@ $$\boxed{\ \chi_R(q,\omega)=\frac{1}{\hbar}\sum_{mn}\frac{p_n-p_m}{\omega-\Omega
 
 ![Lehmann 表示：能级与极点](plot/equation-origin/fig-lehmann.png)
 
-**回答 Program-Response-Learn 的遗留问题——Lehmann 表示如何对应单粒子激发？**
+**回答遗留问题——Lehmann 表示如何对应单粒子激发？**
 
 - $\rho_q=\sum_k c^\dagger_{k+q}c_k$ 是**单粒子算符**：在 Slater 行列式基下，$\langle n|\rho_q|m\rangle$ 只连接**相差一个粒子-空穴对**（$k$ 占据 → $k+q$ 空着）的态。$T=0$ 时 Lehmann 求和坍缩成
 
@@ -109,7 +110,7 @@ $$\Re\chi(\omega)=\frac{1}{\pi}\mathcal{P}\!\int\frac{\Im\chi(\omega')}{\omega'-
 
 ## 5. 周期性：$ab=I$ 与结构因子（补全 "to be completed"）
 
-原始笔记："Given a set of lattice vectors … periodicity allows me to define $ab=I$ … structure factor." 展开：
+草稿原文："Given a set of lattice vectors … periodicity allows me to define $ab=I$ … structure factor." 展开：
 
 **两种约定，先选边**：
 - 物理约定（Kittel / Ashcroft–Mermin）：$\mathbf a_i\cdot\mathbf b_j=2\pi\delta_{ij}$，$e^{i\mathbf G\cdot\mathbf R}=1$ 免去系数；
@@ -130,11 +131,11 @@ $$\Re\chi(\omega)=\frac{1}{\pi}\mathcal{P}\!\int\frac{\Im\chi(\omega')}{\omega'-
 
 ## 6. 响应数值实现的 add-ons
 
-原始笔记的 "Add-ons in response realization" 三件套 + sum over states：
+草稿的 "Add-ons in response realization" 三件套 + sum over states：
 
 ### 6.1 Brillouin zone sampling（效率）
 
-- **Monkhorst–Pack 网格**（PRB 13, 5188 (1976)）：$u_r=\frac{2r-q-1}{2q}$，$\mathbf k_{prs}=u_p\mathbf b_1+u_r\mathbf b_2+u_s\mathbf b_3$——均匀等差特殊点（正是 `IBZ积分与对称性` 笔记的公式）；fcc/六方需 $\Gamma$-居中网格保对称性；非立方体心按正格矢倒数比细分。
+- **Monkhorst–Pack 网格**（PRB 13, 5188 (1976)）：$u_r=\frac{2r-q-1}{2q}$，$\mathbf k_{prs}=u_p\mathbf b_1+u_r\mathbf b_2+u_s\mathbf b_3$——均匀等差的特殊点；fcc/六方需 $\Gamma$-居中网格保对称性；非立方体心按正格矢倒数比细分。
 - **对称性再省一半以上**：只在不可约 BZ（IBZ）求和，权重按点群复制回去。
 - ⚠ **line mode（高对称路径）只用于画能带**，不能用来积总能量/DOS——没有均匀覆盖。
 
@@ -211,26 +212,10 @@ $f(\varepsilon)=\frac{1}{e^{(\varepsilon-\mu)/k_BT}+1}\xrightarrow{T\to0}\Theta(
 - H. B. Callen & T. A. Welton, *Phys. Rev.* **83**, 34 (1951)
 - H. J. Monkhorst & J. D. Pack, *Phys. Rev. B* **13**, 5188 (1976)
 - M. Methfessel & A. T. Paxton, *Phys. Rev. B* **40**, 3616 (1989)；N. Marzari et al., *Phys. Rev. Lett.* **82**, 3296 (1999)；P. E. Blöchl et al., *Phys. Rev. B* **49**, 16223 (1994)
-- R. M. Martin, *Electronic Structure: Basic Theory and Practical Methods*, **2nd ed., Cambridge University Press, 2020**（原始笔记 "Martin (2020)" 即此书；姊妹篇 Martin–Reining–Ceperley, *Interacting Electrons*, CUP 2016）
+- R. M. Martin, *Electronic Structure: Basic Theory and Practical Methods*, **2nd ed., Cambridge University Press, 2020**（草稿 "Martin (2020)" 即此书；姊妹篇 Martin–Reining–Ceperley, *Interacting Electrons*, CUP 2016）
 - G. D. Mahan, *Many-Particle Physics*；A. L. Fetter & J. D. Walecka, *Quantum Theory of Many-Particle Systems*；H. Bruus & K. Flensberg, *Many-Body Quantum Theory in Condensed Matter Physics*
-- I. Errea (CFM/Master lecture 3), *Response Properties of the Electronic System in Low Dimensions*：`https://cfm.ehu.es/errealab/wp-content/uploads/2021/12/3_Response_Properties_of_the_Electronic_System_in_Low_Dimensions.pdf`（原知识库引用的网络讲义，作者已核实）
-- L. Cavicchi & M. Polini, *ACS Photonics* **12**, 3961 (2025)（`IBZ积分与对称性` 笔记所引综述）
-
-**自己笔记的脉络**：[25-10-17-equation-origin](25-10-17-equation-origin.md)（原始速记，本文补全）→ `Notes\QuMaMathPhys_md\eqn\nonhomo.md`（Green 函数 PDE 起点）→ `Notes\学习与基础参考\记录与归档\20260720-Program-Response-Learn【响应理论】.md`（遗留问题，本文 §3 回答）→ [26-11-08-plasmon-v02](26-11-08-plasmon-v02.md)（应用：Π⁰、ε、阻尼、谱权）。
-
----
-
-## 9. 本地资源导航（D:\1-进行中）
-
-| 资源 | 路径 |
-|---|---|
-| 原始笔记 | `D:\1-进行中\my-notes\25-10-17-equation-origin.md` |
-| Green 函数 PDE 笔记 | `D:\1-进行中\Notes\QuMaMathPhys_md\eqn\nonhomo.md`、`eqn\Neu.md` |
-| IBZ 积分与对称性（MP 网格细则） | `D:\1-进行中\Notes\学习与基础参考\模型与计算\IBZ积分与对称性【数值方法】.md` |
-| 响应理论学习日志（本文回答其问题） | `D:\1-进行中\Notes\学习与基础参考\记录与归档\20260720-Program-Response-Learn【响应理论】.md` |
-| 对称性 → 响应链路（群论约束/介电张量） | `D:\1-进行中\Notes\学习与基础参考\综合资料\20260910-对称性到响应链路-群论约束选择定则与介电张量【通用学习】-v1.md` |
-| Martin《Electronic Structure》2nd ed. (2020) 等教材 | `D:\1-进行中\Literature\`（按主题检索） |
-| 本文插图 | `D:\1-进行中\my-notes\plot\equation-origin\` |
+- I. Errea (CFM/Master lecture 3), *Response Properties of the Electronic System in Low Dimensions*：`https://cfm.ehu.es/errealab/wp-content/uploads/2021/12/3_Response_Properties_of_the_Electronic_System_in_Low_Dimensions.pdf`（网络讲义，作者已核实）
+- L. Cavicchi & M. Polini, *ACS Photonics* **12**, 3961 (2025)（IBZ 采样的近期综述）
 
 <!-- 可选：告诉 MathJax 我们要用 $...$ 做行内定界符 -->
 <script>

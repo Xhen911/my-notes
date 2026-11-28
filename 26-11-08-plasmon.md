@@ -1,12 +1,13 @@
 ---
 title: 等离激元（Plasmon）完整描述
-description: 整合教材笔记与等离激元知识库的完整版（含插图）
+description: 体等离激元、RPA 响应框架、SPP、LSPR、屏蔽与莫尔等离激元的自洽讲义（含插图）
 date: 2026-11-08           # 可省；写了方便以后按日期排序
+order: 3                   # 学习笔记阅读线 ③ 物理应用
 ---
 
 # 等离激元（Plasmon）完整描述
 
-> **定位**：这是 [25-07-04-plasmons](25-07-04-plasmons.md)（教材 § 4.1.3(5) & § 4.3.5 笔记）与 [25-10-26-plasmon-v01](25-10-26-plasmon-v01.md) 的完整版：补齐 v01 中全部 TBD，并把 `Notes\等离激元\` 知识库（主控台、色散计算工作流、概念框架-D 等）的核心内容整合为一份自带插图的自洽讲义。单位约定：**主体 CGS（含 4π），关键处给 SI 对照**，沿用知识库口径。
+> **定位**：这是等离激元主题的自洽讲义，由教材速记（[2025-07-04](archive/25-07-04-plasmons.md)）与 01 版重整（[2025-10-26](archive/25-10-26-plasmon-v01.md)）逐步扩写而成：补齐了中间稿的全部 TBD，并整合个人等离激元知识库的核心内容（色散计算工作流、概念框架等），配全套插图。方法论骨架（响应函数、Green 函数、谱表示）见 [方程的起源](26-11-08-equation-origin.md)。单位约定：**主体 CGS（含 4π），关键处给 SI 对照**。
 
 ---
 
@@ -22,7 +23,7 @@ date: 2026-11-08           # 可省；写了方便以后按日期排序
 | 2D 等离激元 | 2DEG / 石墨烯 | 光栅、针尖（s-SNOM）、EELS | $\omega\propto\sqrt q$，波长远短于光波长 |
 | 莫尔等离激元 | TBG / 莫尔超晶格 | 同上 + 莫尔倒格矢供动量 | 等离激元微带、关联态指纹 |
 
-能量–波长对应关系见本站交互图 [plot/index.html](plot/index.html)（频率 vs 波数，等离子体频率 = 可穿透金属的频率底线）。
+能量–波长对应关系见本站交互图 [plot/index.html](plot/index.html)（波数·频率·波长·能量四把尺对照，含红外/太赫兹波段底纹与 Al ωₚ 地标）。
 
 ---
 
@@ -44,7 +45,7 @@ $$\varepsilon(\omega)=1-\frac{\omega_p^2}{\omega(\omega+i/\tau)},\qquad \varepsi
 
 $$L(\omega)=-\Im\,\varepsilon^{-1}(\omega)$$
 
-的峰位即 $\omega_p$（Al ≈ 15 eV；灰色锡 1972 年测量见 [25-07-04-plasmons](25-07-04-plasmons.md)）。
+的峰位即 $\omega_p$（Al ≈ 15 eV；灰色锡 1972 年的早期测量见[归档速记](archive/25-07-04-plasmons.md)）。
 
 ![Drude 介电函数与损失函数](plot/plasmon/fig-dielectric.png)
 
@@ -54,7 +55,7 @@ $$L(\omega)=-\Im\,\varepsilon^{-1}(\omega)$$
 
 ### 2.1 一般观点：集体激发 = 响应函数的极点
 
-任何线性响应都长一个样（见 [25-10-17-equation-origin](25-10-17-equation-origin.md)）：给定场方程 $Lf=g$，定义 Green 函数 $LG(x,\xi)=\delta(x-\xi)$，则 $f=G\ast g$；谱实现即 $1/(x-\xi+i\eta)$。密度响应同理：
+任何线性响应都长一个样（见 [方程的起源](26-11-08-equation-origin.md)）：给定场方程 $Lf=g$，定义 Green 函数 $LG(x,\xi)=\delta(x-\xi)$，则 $f=G\ast g$；谱实现即 $1/(x-\xi+i\eta)$。密度响应同理：
 
 $$\chi(q,\omega)\ \sim\ \sum_n\frac{|\langle 0|\hat\rho_q|n\rangle|^2}{\hbar\omega-(E_n-E_0)+i0^+}$$
 
@@ -82,7 +83,7 @@ $$\epsilon(q,\omega)=0\quad\Leftrightarrow\quad \Re\epsilon=0\ \text{且}\ \Im\e
 | 2D | $\dfrac{2\pi e^2}{q}$ | $\dfrac{e^2}{2\varepsilon_0 q}$ |
 | slab（混合表象） | $\dfrac{2\pi e^2}{q}\,e^{-q|z-z'|}$ | — |
 
-（2D/3D 可由 Yukawa 势 $v(r,\kappa)=e^2e^{-\kappa r}/r$ 的 Fourier 变换 $v_q(\kappa)$ 取 $\kappa\to0$ 得到——25-07-04 笔记的 easy exercise。）
+（2D/3D 可由 Yukawa 势 $v(r,\kappa)=e^2e^{-\kappa r}/r$ 的 Fourier 变换 $v_q(\kappa)$ 取 $\kappa\to0$ 得到——[归档速记](archive/25-07-04-plasmons.md) 里的 easy exercise。）
 
 ### 2.4 ⚠ 极限顺序不可交换
 
@@ -113,7 +114,7 @@ RPA 零点给出色散 $\omega(q)$：
 
 ![色散与朗道阻尼：3D vs 2D](plot/plasmon/fig-dispersion.png)
 
-阻尼边界的定量分析工具：长波 RPA + Kramers-Kronig（见知识库 `Stauber-Fig4-朗道阻尼边界分析`）。
+阻尼边界的定量分析工具：长波 RPA + Kramers-Kronig。
 
 ---
 
@@ -145,7 +146,7 @@ $$k_\parallel(\omega)=\frac{\omega}{c}\sqrt{\frac{\epsilon_m\epsilon_d}{\epsilon
 
 ![SPP 图像](plot/plasmon/fig-spp-cartoon.png)
 
-**与声子极化激元的类比**（v01 笔记的 hybrid light-matter quasiparticles）：极性介质（SiC、GaAs、hBN）中横向光学声子（TO phonon）同样使 $\Re\epsilon(\omega)<0$ 出现在 Reststrahlen 带 → 界面束缚的**声子极化激元**（Surface Phonon Polariton）；hBN 是天然红外超透镜材料。同一套介电函数语言统一光子/声子/等离激元三类极化激元（Basov 2016 综述）。
+**与声子极化激元的类比**（归档的 v01 笔记已有 hybrid light-matter quasiparticles）：极性介质（SiC、GaAs、hBN）中横向光学声子（TO phonon）同样使 $\Re\epsilon(\omega)<0$ 出现在 Reststrahlen 带 → 界面束缚的**声子极化激元**（Surface Phonon Polariton）；hBN 是天然红外超透镜材料。同一套介电函数语言统一光子/声子/等离激元三类极化激元（Basov 2016 综述）。
 
 ---
 
@@ -168,7 +169,7 @@ Drude 金属+真空 → $\omega_{LSP}=\omega_p/\sqrt3$：**低于** $\omega_p$�
 1. **非局域积分响应**：保留 $\chi(q_\parallel,z,z',\omega)$，界面感应电荷分布必须用 slab 库仑核 $V(q,z,z')=\frac{2\pi e^2}{q}e^{-q|z-z'|}$（CGS）；表面损失函数 $g(q,\omega)=\int dz\,dz'\,e^{q(z+z')}\chi(z,z')$；TDDFT Dyson 方程 $\chi=\chi_0+\chi_0(v+f_{xc})\chi$；矩阵形式 $\epsilon_{GG'}=\delta_{GG'}-V_{GG'}\Pi_{GG'}$。
 2. **介观有效边界条件**：**Feibelman d-parameters** $d_\perp,d_\parallel$ 把微观非局域电荷涨落（quantum spill-out）浓缩成两个数，修正 SPP 边界条件——"连接微观非局域与宏观边界条件的桥梁"。
 
-**模型选择判据**（SPP 建模笔记）：
+**模型选择判据**（SPP 建模经验）：
 
 | 波长 vs 结构尺度 | 适用框架 |
 |---|---|
@@ -181,7 +182,7 @@ Drude 金属+真空 → $\omega_{LSP}=\omega_p/\sqrt3$：**低于** $\omega_p$�
 
 ## 8. 莫尔与转角体系（TBG）：等离激元遇上超晶格
 
-本主线（见 [等离激元-主控台](file:///D:/1-进行中/Notes/等离激元/等离激元-主控台.md) 与本人 proposal *Plasmon Fingerprints of Symmetry-Broken and Correlated States in Twisted Bilayer Graphene*）：
+本人 proposal *Plasmon Fingerprints of Symmetry-Broken and Correlated States in Twisted Bilayer Graphene* 的主线：
 
 - **尺度匹配**：$L_M=\dfrac{a}{2\sin(\theta/2)}\approx\dfrac{a}{\theta}$（$a\approx0.246$ nm）给出 10–几十 nm 的莫尔周期，与等离激元波长 $\lambda_p$（10–100 nm）**同量级**——莫尔势成为等离激元的"纳米衍射光栅"。
 - **Umklapp 门槛降低**：迷你布里渊区（mBZ）内 $q\sim G_M/2$ 即可倒逆，单一 $\sqrt q$ 色散被**折叠撕裂成等离激元微带（plasmon minibands）**；交叉处打开迷你能隙。
@@ -210,7 +211,7 @@ Drude 金属+真空 → $\omega_{LSP}=\omega_p/\sqrt3$：**低于** $\omega_p$�
 3. **Level 3 TDDFT / ab initio**：GPAW / Yambo / BerkeleyGW / exciting / VASP（ALGO=CHI）；
 4. **Level 4 实验反演**：EELS / s-SNOM 峰位拟合 $\omega_p(q)$。
 
-代码起点：`Projects\转角石墨烯\issue19-moire-scaling-pilot\...\src\interactions\rpa.py`、`observables\dielectric.py`（已验证的 RPA/介电实现）。
+代码起点：个人项目中已验证的 RPA / 介电函数数值实现（Lindhard 求和 → $\epsilon(q,\omega)$ → 零点搜索）。
 
 ---
 
@@ -255,7 +256,7 @@ Drude 金属+真空 → $\omega_{LSP}=\omega_p/\sqrt3$：**低于** $\omega_p$�
 
 ## 11. 参考资料
 
-**源头教材**：樊晓峰《凝聚态物理基础》科学出版社 (2025) § 4.1.3(5) 电子等离体、§ 4.3.5 等离子体振荡 —— 25-07-04 笔记的出处。
+**源头教材**：樊晓峰《凝聚态物理基础》科学出版社 (2025) § 4.1.3(5) 电子等离体、§ 4.3.5 等离子体振荡 —— [归档速记](archive/25-07-04-plasmons.md) 的出处。
 
 **经典理论**：
 - D. Bohm & D. Pines, *Phys. Rev.* **85**, 338; **92**, 609 (1953)（集体描述/RPA）；Pines, *Elementary Excitations in Solids*
@@ -277,26 +278,6 @@ Drude 金属+真空 → $\omega_{LSP}=\omega_p/\sqrt3$：**低于** $\omega_p$�
 - P. A. Gonçalves, N. M. R. Peres, *An Introduction to Graphene Plasmonics* (2016)
 - Hohenester, *Nano and Quantum Optics* (Graduate Texts in Physics)
 - P. Feibelman, *Prog. Surf. Sci.* **12**, 287 (1982)（d-parameters）
-
-**自己笔记的脉络**：[25-07-04-plasmons](25-07-04-plasmons.md)（教材速记+RPA）→ [25-10-26-plasmon-v01](25-10-26-plasmon-v01.md)（01 版重整，本文补齐其 TBD）→ [25-10-17-equation-origin](25-10-17-equation-origin.md)（响应函数的一般观点）→ 本页（完整版）。
-
----
-
-## 12. 本地资源导航（D:\1-进行中）
-
-| 资源 | 路径 |
-|---|---|
-| 等离激元主控台（术语+目录树） | `D:\1-进行中\Notes\等离激元\等离激元-主控台.md` |
-| 色散计算工作流（497 行全流程） | `D:\1-进行中\Notes\等离激元\通用理论-不限维度\等离激元色散计算工作流.md` |
-| 概念框架-D（四层链条） | `D:\1-进行中\Notes\等离激元\通用理论-不限维度\纳米光学等离激元概念框架-D.md` |
-| SPP 建模路径（局域→非局域） | `D:\1-进行中\Notes\等离激元\通用理论-不限维度\表面等离激元SPP建模-局域到非局域假设路径.md` |
-| 2DEG-Stern 推导复现 | `D:\1-进行中\Notes\等离激元\二维体系\二维电子气-2DEG\` |
-| TBG 等离激元笔记群 | `D:\1-进行中\Notes\等离激元\二维体系\双层石墨烯\转角与莫尔体系-TBG\` |
-| 教材级 PDF（Gonçalves-Peres / Pines / Hohenester / Landau 1946） | `D:\1-进行中\Literature\转角石墨烯\响应与等离激元\` |
-| 编号经典论文集（~70 篇：Wunsch、Stauber、Lundeberg、Basov、流体力学、Feibelman…） | `D:\1-进行中\Literature\转角石墨烯\论文与写作\` |
-| 学位论文章节《光响应与等离激元理论》 | `D:\1-进行中\Documents\转角石墨烯\论文与写作\` |
-| 示意图与色散图（1452 张） | `D:\1-进行中\Media\转角石墨烯\响应与等离激元\` |
-| RPA/介电数值代码 | `D:\1-进行中\Projects\转角石墨烯\` |
 
 <!-- 可选：告诉 MathJax 我们要用 $...$ 做行内定界符 -->
 <script>

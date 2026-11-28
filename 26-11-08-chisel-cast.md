@@ -1,12 +1,13 @@
 ---
 title: 图案途径（Chisel–Cast）：凿、铸、迭代与状态管理
-description: 26-03-21 Chisel-Cast 笔记的完整版（含插图，线上考据核实）
+description: 递归、迭代、自洽与解码四种循环的统一地图（含插图，考据已核实）
 date: 2026-11-08           # 可省；写了方便以后按日期排序
+order: 2                   # 学习笔记阅读线 ② 计算方法论
 ---
 
 # 图案途径（Chisel–Cast）
 
-> **定位**：这是 [26-03-21-Chisel-Cast](26-03-21-Chisel-Cast.md) 的完整版。原笔记用篆刻的"凿、铸"起兴，把递归/迭代/自洽/解码 four 个循环物种放进同一张地图；本文补齐史实与定理（均已线上核实，见文末），并把"状态管理三换"落到自己项目的真实代码上。跨域类比的物理侧应用见 [26-11-08-plasmon-v02](26-11-08-plasmon-v02.md)，方法论底座见 [26-11-08-equation-origin-v01](26-11-08-equation-origin-v01.md)。
+> **定位**：本文由 [2026-03-21 的原始速记](archive/26-03-21-Chisel-Cast.md) 扩写而成：原笔记用篆刻的"凿、铸"起兴，把递归/迭代/自洽/解码 four 个循环物种放进同一张地图；本文补齐史实与定理（均已线上核实，见文末），并把"状态管理三换"落到真实代码上。数学骨架见 [方程的起源](26-11-08-equation-origin.md)，物理侧应用见 [等离激元](26-11-08-plasmon.md)。
 
 > 篆刻是一种书法和镌刻（包括**凿、铸**）结合，来制作印章的传统艺术形式，因古代印章多采用篆书入印而得名。（通行定义，与国内课程教材口径一致）
 
@@ -71,14 +72,14 @@ $$|x_n-x^*|\ \le\ \frac{L^n}{1-L}\,|x_1-x_0|\qquad\text{（先验界）}；\qqua
 
 **自洽场**的循环（Hartree 1928，Proc. Camb. Phil. Soc. 24, 89–110；矩阵形式 Roothaan 1951，Rev. Mod. Phys. 23, 69）：密度 → 有效势 → 波函数 → 新密度，直到密度不再变化。判据实践：Szabo–Ostlund 的经典程序用 $\Delta E<10^{-6}$ hartree，现代代码再加密度矩阵 RMS 变化 $10^{-6}\sim10^{-8}$。
 
-**自己代码里的同款**：`Projects\转角石墨烯\...\tbg_relaxed.py` 的弛豫循环就是这个结构——mixing 参数 $\alpha=0.4$ 的欠弛豫 $u\leftarrow\alpha u_{\rm new}+(1-\alpha)u_{\rm old}$，收敛判据 $\max(\text{diff}_m,\text{diff}_f,\text{diff}_u)<\epsilon$，发散时 `alpha *= 0.5` 自适应减步长——正是 cobweb 图 (b) 里"被弹开就减小斜率"的工程版。
+**自己代码里的同款**：转角石墨烯项目里的弛豫循环就是这个结构——mixing 参数 $\alpha=0.4$ 的欠弛豫 $u\leftarrow\alpha u_{\rm new}+(1-\alpha)u_{\rm old}$，收敛判据 $\max(\text{diff}_m,\text{diff}_f,\text{diff}_u)<\epsilon$，发散时 `alpha *= 0.5` 自适应减步长——正是 cobweb 图 (b) 里"被弹开就减小斜率"的工程版。
 
 **加速 = 用历史残差混出更好的步**：**DIIS**（Pulay, Chem. Phys. Lett. 73, 393 (1980)）与 **Anderson acceleration**（J. ACM 12, 547 (1965)）数学上等价——同一算法在量子化学与积分方程两个社区各自独立发明。⚠ 常见误引：Pulay 1969（Mol. Phys. 17, 197）是**解析梯度**论文，不是 DIIS。层级结构：外层自洽循环（不动点，可 DIIS 加速）套内层线性求解（大规模稀疏用 Krylov，CG/GMRES）——SCF 不因 DIIS 变成 Newton 二阶，两者是不同物种。
 
-**停止判据的工程学问**（自己的教训，见 `lessons-learned-ledger`）：
+**停止判据的工程学问**（自己的教训）：
 - **SCI-001**：把收敛拆到**观测量和参数轴**上——任何关键失败门都要能阻止下游结论；
 - **SCI-005**：相对收敛可能完全看不见**绝对归一化错误**——要留独立锚点（DOS 总态数、filling round-trip）；
-- 曾有"统一 1% 收敛判据"被 ADR 撤销：峰高这类观测量依赖展宽/网格/线型，根本不该当判据（`20261008-数值仿真证据层级` 的四层 V&V 框架把**迭代误差**与**离散化误差**分开核验）。
+- 曾有"统一 1% 收敛判据"被 ADR 撤销：峰高这类观测量依赖展宽/网格/线型，根本不该当判据（自己整理的数值仿真证据层级把**迭代误差**与**离散化误差**分开核验）。
 
 ---
 
@@ -106,9 +107,9 @@ ODE/PDE 步进的驱动力是**算符/导数**，目标是**演化**而非不动
 
 | 换法 | 付出 | 换来 | 实例 |
 |---|---|---|---|
-| 空间换时间 | 内存/显存/盘 | 免重算 | memoization（Michie, Nature 218, 19 (1968)）、KV Cache、**本征对复用**（research-topic-a：复用 2.9 万个边缘本征对，新增求解 0）、k 点索引缓存 |
+| 空间换时间 | 内存/显存/盘 | 免重算 | memoization（Michie, Nature 218, 19 (1968)）、KV Cache、**本征对复用**（项目里复用 2.9 万个边缘本征对，新增求解 0）、k 点索引缓存 |
 | 时间换空间 | 计算/IO | 内存有界 | out-of-core、分块计算、稀疏矩阵、朴素重算 |
-| 时间换安全 | 写盘 + 回滚时间 | 故障后不重来 | checkpoint/restart——项目里"主 checkpoint + 缓存适配器"的实践（另有 `moire-checkpoint-SKILL` 模板） |
+| 时间换安全 | 写盘 + 回滚时间 | 故障后不重来 | checkpoint/restart——项目里"主 checkpoint + 缓存适配器"的实践 |
 | 局域性 | 略增存储 | 时间 | cache blocking / loop tiling：让同一批数据在缓存里多用几次（Hennessy & Patterson 记忆层级章节） |
 
 状态的系统观：SICP 第 3 章 *Modularity, Objects, and State* 是 CS 侧的经典锚点；数据库侧的孪生兄弟是 WAL（先记日志再改状态，崩溃后可重放——Gray & Reuter《Transaction Processing》）。微扰论的缓存（把低阶结果存成高阶的输入）、SCF 的密度混合、LLM 的 KV cache，是同一枚硬币的三种面值。
@@ -172,24 +173,6 @@ ODE/PDE 步进的驱动力是**算符/导数**，目标是**演化**而非不动
 - A. Vaswani et al., NIPS 2017（arXiv:1706.03762）；A. Radford et al., OpenAI 技术报告 (2018)；R. Pope et al., MLSys 2023（arXiv:2211.05102，KV Cache 内存分析）
 - J. Hennessy & D. Patterson, *Computer Architecture: A Quantitative Approach*（记忆层级/blocking）
 - ISO/ASTM 52900（additive vs subtractive manufacturing 定义）
-
-**自己笔记的脉络**：[26-03-21-Chisel-Cast](26-03-21-Chisel-Cast.md)（原始速记，本文扩写）→ `Notes\QuMaMathPhys_md\eqn\Neu.md`（von Neumann 方程——密度矩阵运动方程推导 Kubo，"自洽"的量子层）→ `Notes\QuMaMathPhys_md\eqn\nonhomo.md`（Green 函数：另一枚"算符-状态"硬币）→ [26-11-08-equation-origin-v01](26-11-08-equation-origin-v01.md)（响应与谱表示）→ [26-11-08-plasmon-v02](26-11-08-plasmon-v02.md)（SCF/RPA 的物理应用）。
-
----
-
-## 10. 本地资源导航（D:\1-进行中）
-
-| 资源 | 路径 |
-|---|---|
-| 原始笔记 | `D:\1-进行中\my-notes\26-03-21-Chisel-Cast.md` |
-| SCF 实例代码（mixing/自适应步长） | `D:\1-进行中\Projects\转角石墨烯\issue19-moire-scaling-pilot\...\src\bands\tbg_relaxed.py` |
-| 收敛判据教训（SCI-001/005） | `D:\1-进行中\lessons-learned-ledger\lessons\科学计算与验证.md` |
-| 数值仿真证据层级（V&V 四层） | `D:\1-进行中\Notes\学习与基础参考\模型与计算\20261008-数值仿真证据层级【数值方法】.md` |
-| 撤销统一 1% 判据的 ADR | `D:\1-进行中\Notes\学习与基础参考\记录与归档\CODEX对话日志-2026-08-09-转角石墨烯.md` |
-| 本征对复用/缓存实践 | `D:\1-进行中\Projects\转角石墨烯\research-topic-a\STATUS.md` |
-| checkpoint 技能模板 | `D:\1-进行中\Projects\转角石墨烯\research-topic-a\...\moire-checkpoint-SKILL【历史版】.md` |
-| von Neumann 方程笔记 | `D:\1-进行中\Notes\QuMaMathPhys_md\eqn\Neu.md` |
-| 本文插图 | `D:\1-进行中\my-notes\plot\chisel-cast\` |
 
 <!-- 可选：告诉 MathJax 我们要用 $...$ 做行内定界符 -->
 <script>

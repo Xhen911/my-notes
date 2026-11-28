@@ -1,4 +1,4 @@
-theme: jekyll-theme-minimal     # GitHub Pages 白名单主题，零依赖:contentReference[oaicite:1]{index=1}
+theme: jekyll-theme-minimal     # GitHub Pages 白名单主题，零依赖
 title: 我的笔记
 description: 随手记录 & 学习痕迹
 # url: "https://xhen911.github.io"         # 用户主页仓库才需要

@@ -1,3 +1,9 @@
+---
+title: 方程的起源（草稿）
+description: Response in general 随手记，已由 26-11-08 完整版整合
+date: 2025-10-17
+---
+
 # Response in general
 Given a linear operator for a field EoM, $Lf(x)=g(x)$, superposition allows me to define $LG(x,\xi)=\delta(x-\xi)$, such that field $f=G\ast g$ for any kind of source.
 
