@@ -19,6 +19,7 @@
     .info code { background: #eee; padding: 0.2em 0.35em; border-radius: 4px; }
     .info table { border-collapse: collapse; margin: 0.5rem 0; }
     .info th, .info td { border: 1px solid #ccc; padding: 0.25em 0.6em; font-size: 0.9rem; }
+    .swatch { display: inline-block; width: 1em; height: 1em; border-radius: 3px; vertical-align: -0.12em; margin-right: 0.35em; }
     .crumbs { text-align: left; font-size: 0.9rem; }
   </style>
 </head>
@@ -26,7 +27,7 @@
   <p class="crumbs"><a href="../">← 返回笔记索引</a> · 物理应用见<a href="../26-11-08-plasmon.html">等离激元笔记</a></p>
 
   <h2>光的量级标尺：一条光线，四把尺</h2>
-  <p>真空光线 <code>ν = c·k̃</code>。文献里 <strong>cm⁻¹ 既标能量（E = hc·k̃）也标动量（q 的倒数长度）</strong>，读图先对表。</p>
+  <p>真空光线 <code>ν = c·k̃</code>。横轴刻度自带波长、纵轴刻度自带能量，<strong>文献里 cm⁻¹ 既标能量（E = hc·k̃）也标动量（q 的倒数长度）</strong>，读图先对表。</p>
 
   <div id="plot"></div>
 
@@ -42,15 +43,15 @@
   </div>
 
   <div class="info">
-    <p><strong>波段对照</strong>（竖带按波长分界，横带按频率分界，重叠处即"远红外 ∩ 太赫兹"）：</p>
+    <p><strong>波段对照</strong>（色块与图中底色一一对应；太赫兹横带与远红外竖带的重叠区即"远红外 ∩ 太赫兹"）：</p>
     <table>
       <tr><th>波段</th><th>波长 / 频率范围</th><th>对应能量</th></tr>
-      <tr><td>可见光</td><td>0.38–0.78 µm</td><td>1.59–3.26 eV</td></tr>
-      <tr><td>近红外</td><td>0.78–2.5 µm</td><td>496–1590 meV</td></tr>
-      <tr><td>中红外</td><td>2.5–25 µm</td><td>49.6–496 meV</td></tr>
-      <tr><td>远红外</td><td>25–1000 µm</td><td>1.24–49.6 meV</td></tr>
-      <tr><td>太赫兹</td><td>0.1–10 THz</td><td>0.414–41.4 meV</td></tr>
-      <tr><td>紫外–极紫外</td><td>10–380 nm</td><td>3.26–124 eV</td></tr>
+      <tr><td><span class="swatch" style="background:rgba(190,170,230,0.55)"></span>紫外–极紫外</td><td>10–380 nm</td><td>3.26–124 eV</td></tr>
+      <tr><td><span class="swatch" style="background:rgba(255,235,140,0.75)"></span>可见光</td><td>0.38–0.78 µm</td><td>1.59–3.26 eV</td></tr>
+      <tr><td><span class="swatch" style="background:rgba(255,210,150,0.65)"></span>近红外</td><td>0.78–2.5 µm</td><td>496–1590 meV</td></tr>
+      <tr><td><span class="swatch" style="background:rgba(255,190,140,0.65)"></span>中红外</td><td>2.5–25 µm</td><td>49.6–496 meV</td></tr>
+      <tr><td><span class="swatch" style="background:rgba(255,170,130,0.65)"></span>远红外</td><td>25–1000 µm</td><td>1.24–49.6 meV</td></tr>
+      <tr><td><span class="swatch" style="background:rgba(90,140,220,0.30)"></span>太赫兹</td><td>0.1–10 THz</td><td>0.414–41.4 meV</td></tr>
     </table>
     <p>速记：70–90 meV 属<strong>中红外</strong>（约 17–22 THz、14–18 µm）；1 cm⁻¹ 也可当动量读：<code>3.3×10⁵ cm⁻¹ = 33 µm⁻¹</code>。</p>
   </div>
@@ -62,10 +63,45 @@
     const K2THz = c / 1e12;                       // k̃[cm⁻¹] → f[THz] = 0.02998·k̃
     const K2meV = 1e3 * h * c / eV;               // k̃[cm⁻¹] → E[meV] = 0.12398·k̃
 
-    // 波数轴范围 10⁰–10⁶ cm⁻¹（0.124 meV – 124 eV：远红外到极紫外）
+    // 波数域 10⁰–10⁶ cm⁻¹（0.124 meV – 124 eV：远红外到极紫外）
     const K0 = 1, K1 = 1e6;
     const ks = Array.from({length: 121}, (_, i) =>
       10 ** (Math.log10(K0) + i * (Math.log10(K1 / K0) / 120)));
+
+    // 波段底色：用 scatter fill 线迹实现（plotly 2.35 的 shapes/annotations
+    // 在对数轴上会污染 autorange，trace 级填充则完全安全）。
+    // 竖带按波长定界（k̃[cm⁻¹] = 10⁴ / λ[µm]），横带按频率定界。
+    const YB = 0.02, YT = 4.5e4;   // 底色带的纵向跨度（略超出光线，使色带近似占满图高）
+    const bands = [
+      { n: '紫外–极紫外', lo: 0.01, hi: 0.38, color: 'rgba(190,170,230,0.45)' },
+      { n: '可见光',      lo: 0.38, hi: 0.78, color: 'rgba(255,235,140,0.60)' },
+      { n: '近红外',      lo: 0.78, hi: 2.5,  color: 'rgba(255,210,150,0.50)' },
+      { n: '中红外',      lo: 2.5,  hi: 25,   color: 'rgba(255,190,140,0.50)' },
+      { n: '远红外',      lo: 25,   hi: 1000, color: 'rgba(255,170,130,0.50)' }
+    ];
+    const bandTraces = bands.map(b => ({
+      name: b.n,
+      x: [1e4 / b.hi, 1e4 / b.lo, 1e4 / b.lo, 1e4 / b.hi],
+      y: [YB, YB, YT, YT],
+      type: 'scatter', mode: 'none',
+      fill: 'toself', fillcolor: b.color,
+      line: { width: 0 }, hoverinfo: 'skip', showlegend: false
+    }));
+    const thzBand = {
+      name: '太赫兹 0.1–10 THz',
+      x: [K0, K1, K1, K0], y: [0.1, 0.1, 10, 10],
+      type: 'scatter', mode: 'none',
+      fill: 'toself', fillcolor: 'rgba(90,140,220,0.16)',
+      line: { width: 0 }, hoverinfo: 'skip', showlegend: false
+    };
+    const thzLabel = {
+      name: '太赫兹',
+      x: [3e1], y: [3.5],
+      type: 'scatter', mode: 'text',
+      text: ['太赫兹 0.1–10 THz（0.41–41 meV）'],
+      textfont: { size: 12, color: '#3a5a8c' },
+      hoverinfo: 'skip', showlegend: false
+    };
 
     // 真空光线
     const light = {
@@ -80,41 +116,6 @@
         '频率 f = %{y:.3g} THz<br>' +
         '波长 λ = %{customdata[0]:.3g} µm<br>' +
         '能量 E = %{customdata[1]:.3g} meV（%{customdata[2]:.3g} eV）<extra></extra>'
-    };
-
-    // 竖带：按波长定界的波段（k̃[cm⁻¹] = 10⁴ / λ[µm]）
-    const bands = [
-      { n: '紫外–极紫外', lo: 0.01, hi: 0.38, color: 'rgba(190,170,230,0.25)' },
-      { n: '可见光',      lo: 0.38, hi: 0.78, color: 'rgba(255,235,140,0.55)' },
-      { n: '近红外',      lo: 0.78, hi: 2.5,  color: 'rgba(255,210,150,0.45)' },
-      { n: '中红外',      lo: 2.5,  hi: 25,   color: 'rgba(255,190,140,0.45)' },
-      { n: '远红外',      lo: 25,   hi: 1000, color: 'rgba(255,170,130,0.45)' }
-    ];
-    const bandShapes = bands.map(b => ({
-      type: 'rect', xref: 'x', yref: 'paper',
-      x0: 1e4 / b.hi, x1: 1e4 / b.lo, y0: 0, y1: 1,
-      fillcolor: b.color, line: { width: 0 }, layer: 'below'
-    }));
-    const bandLabels = bands.map(b => ({
-      xref: 'x', x: Math.sqrt((1e4 / b.hi) * (1e4 / b.lo)),
-      yref: 'paper', y: 0.06, yanchor: 'bottom',
-      text: b.n, showarrow: false, textangle: -90,
-      font: { size: 12, color: '#7a5c3d' }
-    }));
-
-    // 横带：太赫兹频段（0.1–10 THz）
-    const thzBand = {
-      type: 'rect', xref: 'paper', yref: 'y',
-      x0: 0, x1: 1, y0: 0.1, y1: 10,
-      fillcolor: 'rgba(90,140,220,0.12)',
-      line: { color: 'rgba(90,140,220,0.55)', width: 1, dash: 'dot' },
-      layer: 'below'
-    };
-    const thzLabel = {
-      xref: 'paper', x: 0.98, xanchor: 'right',
-      yref: 'y', y: 2.2,
-      text: '太赫兹 0.1–10 THz（0.41–41 meV）', showarrow: false,
-      font: { size: 12, color: '#3a5a8c' }
     };
 
     // 物理地标（标在光线上；能量由 meV 定，波数 = E/K2meV）
@@ -142,74 +143,27 @@
 
     const layout = {
       font: { family: '"STKaiti", "KaiTi", "Noto Serif SC", serif', size: 13 },
-      margin: { l: 60, r: 90, t: 100, b: 50 },
+      margin: { l: 96, r: 30, t: 40, b: 86 },
       hovermode: 'closest',
       showlegend: true,
-      legend: { orientation: 'h', y: 1.12, x: 0.5, xanchor: 'center' },
+      legend: { orientation: 'h', y: 1.08, x: 0.5, xanchor: 'center' },
       xaxis: {
-        type: 'log', range: [K0, K1],
-        title: '光谱波数 k̃（cm⁻¹）—— 横轴动量口径见速查：1 µm⁻¹ = 10⁴ cm⁻¹',
-        showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
-      },
-      xaxis2: {  // 顶部叠加：波长（与主轴倒数对齐，反向）；只读尺，防 Reset/Autoscale 破坏
-        type: 'log', range: [1e4, 1e-2], overlaying: 'x', side: 'top',
-        fixedrange: true,
-        title: '波长 λ（µm）',
-        tickvals: [1000, 100, 10, 1, 0.1, 0.01],
-        ticktext: ['1 mm', '100 µm', '10 µm', '1 µm', '100 nm', '10 nm'],
+        type: 'log',                       // 不写死 range：数据域即完整视窗，
+        title: '光谱波数 k̃（cm⁻¹）—— 动量口径：1 µm⁻¹ = 10⁴ cm⁻¹',   // Reset/Autoscale 自然回到全视窗
+        tickvals: [1, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6],
+        ticktext: ['10⁰<br>1 cm', '10¹<br>1 mm', '10²<br>100 µm', '10³<br>10 µm', '10⁴<br>1 µm', '10⁵<br>100 nm', '10⁶<br>10 nm'],
         showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
       },
       yaxis: {
-        type: 'log', range: [0.03, 3e4],
-        title: '频率 f（THz）',
+        type: 'log',                       // 左刻度 = 频率 THz，副行 = 能量
+        title: '频率 f（THz）· 能量 E',
         tickvals: [0.1, 1, 10, 100, 1e3, 1e4],
-        ticktext: ['0.1', '1', '10', '10²', '10³', '10⁴'],
+        ticktext: ['10⁻¹<br>0.41 meV', '10⁰<br>4.1 meV', '10¹<br>41 meV', '10²<br>0.41 eV', '10³<br>4.1 eV', '10⁴<br>41 eV'],
         showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
       },
-      yaxis2: {  // 右侧叠加：能量（与频率轴同一光线上换算，方向一致）；只读尺
-        type: 'log', range: [K2meV, 3e4 * 4.13567], overlaying: 'y', side: 'right',
-        fixedrange: true,
-        title: '能量 E（meV / eV）',
-        tickvals: [0.1, 1, 10, 100, 1e3, 1e4, 1e5],
-        ticktext: ['0.1 meV', '1 meV', '10 meV', '0.1 eV', '1 eV', '10 eV', '100 eV']
-      },
-      shapes: [...bandShapes, thzBand],
-      annotations: [...bandLabels, thzLabel]
     };
 
-    Plotly.newPlot('plot', [light, landmarks], layout, { responsive: true });
-
-    // —— 覆盖轴同步与防呆 ——
-    // 波长/能量两把尺是只读的（fixedrange）：Plotly 的 Reset/Autoscale 不会碰它们，
-    // 由这里监听主轴的缩放与复位事件，反向换算出两把尺应有的范围，保持四把尺对齐。
-    const gd = document.getElementById('plot');
-    const X_FULL = [K0, K1];      // 主 x 轴完整视窗（cm⁻¹）
-    const Y_FULL = [0.03, 3e4];   // 主 y 轴完整视窗（THz）
-    const MEV_PER_THZ = 4.13567;
-    let syncing = false;
-    gd.on('plotly_relayout', (ev) => {
-      const keys = Object.keys(ev);
-      // 跳过自己发起的覆盖轴更新的回声事件
-      if (keys.length && keys.every(k => k.startsWith('xaxis2') || k.startsWith('yaxis2'))) return;
-      if (syncing) return;
-      const upd = {};
-      if (ev['xaxis.autorange']) {                     // Reset axes / Autoscale → 回到完整视窗
-        upd['xaxis.range'] = X_FULL;
-        upd['xaxis2.range'] = [1e4 / X_FULL[0], 1e4 / X_FULL[1]];
-      } else if (ev['xaxis.range[0]'] !== undefined && ev['xaxis.range[1]'] !== undefined) {
-        const lo = ev['xaxis.range[0]'], hi = ev['xaxis.range[1]'];   // 缩放/平移 → 倒数换算
-        upd['xaxis2.range'] = [1e4 / lo, 1e4 / hi];
-      }
-      if (ev['yaxis.autorange']) {
-        upd['yaxis.range'] = Y_FULL;
-        upd['yaxis2.range'] = [Y_FULL[0] * MEV_PER_THZ, Y_FULL[1] * MEV_PER_THZ];
-      } else if (ev['yaxis.range[0]'] !== undefined && ev['yaxis.range[1]'] !== undefined) {
-        upd['yaxis2.range'] = [ev['yaxis.range[0]'] * MEV_PER_THZ, ev['yaxis.range[1]'] * MEV_PER_THZ];
-      }
-      if (!Object.keys(upd).length) return;
-      syncing = true;
-      Plotly.relayout(gd, upd).then(() => { syncing = false; });
-    });
+    Plotly.newPlot('plot', [...bandTraces, thzBand, thzLabel, light, landmarks], layout, { responsive: true });
   </script>
 
   <div class="info">
