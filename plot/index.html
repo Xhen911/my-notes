@@ -151,8 +151,9 @@
         title: '光谱波数 k̃（cm⁻¹）—— 横轴动量口径见速查：1 µm⁻¹ = 10⁴ cm⁻¹',
         showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
       },
-      xaxis2: {  // 顶部叠加：波长（与主轴倒数对齐，反向）
+      xaxis2: {  // 顶部叠加：波长（与主轴倒数对齐，反向）；只读尺，防 Reset/Autoscale 破坏
         type: 'log', range: [1e4, 1e-2], overlaying: 'x', side: 'top',
+        fixedrange: true,
         title: '波长 λ（µm）',
         tickvals: [1000, 100, 10, 1, 0.1, 0.01],
         ticktext: ['1 mm', '100 µm', '10 µm', '1 µm', '100 nm', '10 nm'],
@@ -165,8 +166,9 @@
         ticktext: ['0.1', '1', '10', '10²', '10³', '10⁴'],
         showspikes: true, spikemode: 'across', spikedash: 'dot', spikecolor: 'gray'
       },
-      yaxis2: {  // 右侧叠加：能量（与频率轴同一光线上换算，方向一致）
+      yaxis2: {  // 右侧叠加：能量（与频率轴同一光线上换算，方向一致）；只读尺
         type: 'log', range: [K2meV, 3e4 * 4.13567], overlaying: 'y', side: 'right',
+        fixedrange: true,
         title: '能量 E（meV / eV）',
         tickvals: [0.1, 1, 10, 100, 1e3, 1e4, 1e5],
         ticktext: ['0.1 meV', '1 meV', '10 meV', '0.1 eV', '1 eV', '10 eV', '100 eV']
@@ -176,6 +178,38 @@
     };
 
     Plotly.newPlot('plot', [light, landmarks], layout, { responsive: true });
+
+    // —— 覆盖轴同步与防呆 ——
+    // 波长/能量两把尺是只读的（fixedrange）：Plotly 的 Reset/Autoscale 不会碰它们，
+    // 由这里监听主轴的缩放与复位事件，反向换算出两把尺应有的范围，保持四把尺对齐。
+    const gd = document.getElementById('plot');
+    const X_FULL = [K0, K1];      // 主 x 轴完整视窗（cm⁻¹）
+    const Y_FULL = [0.03, 3e4];   // 主 y 轴完整视窗（THz）
+    const MEV_PER_THZ = 4.13567;
+    let syncing = false;
+    gd.on('plotly_relayout', (ev) => {
+      const keys = Object.keys(ev);
+      // 跳过自己发起的覆盖轴更新的回声事件
+      if (keys.length && keys.every(k => k.startsWith('xaxis2') || k.startsWith('yaxis2'))) return;
+      if (syncing) return;
+      const upd = {};
+      if (ev['xaxis.autorange']) {                     // Reset axes / Autoscale → 回到完整视窗
+        upd['xaxis.range'] = X_FULL;
+        upd['xaxis2.range'] = [1e4 / X_FULL[0], 1e4 / X_FULL[1]];
+      } else if (ev['xaxis.range[0]'] !== undefined && ev['xaxis.range[1]'] !== undefined) {
+        const lo = ev['xaxis.range[0]'], hi = ev['xaxis.range[1]'];   // 缩放/平移 → 倒数换算
+        upd['xaxis2.range'] = [1e4 / lo, 1e4 / hi];
+      }
+      if (ev['yaxis.autorange']) {
+        upd['yaxis.range'] = Y_FULL;
+        upd['yaxis2.range'] = [Y_FULL[0] * MEV_PER_THZ, Y_FULL[1] * MEV_PER_THZ];
+      } else if (ev['yaxis.range[0]'] !== undefined && ev['yaxis.range[1]'] !== undefined) {
+        upd['yaxis2.range'] = [ev['yaxis.range[0]'] * MEV_PER_THZ, ev['yaxis.range[1]'] * MEV_PER_THZ];
+      }
+      if (!Object.keys(upd).length) return;
+      syncing = true;
+      Plotly.relayout(gd, upd).then(() => { syncing = false; });
+    });
   </script>
 
   <div class="info">
